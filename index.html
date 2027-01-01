@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mohamed Abdelmotaal | AI automation builder</title>
-<meta name="description" content="Four working n8n automations: an email reply assistant, a restaurant ordering chatbot, invoice extraction and a daily AI news digest. Workflow files, demo videos and live demo.">
+<meta name="description" content="Five working n8n automations: a Gmail assistant that drafts replies and never sends, an Arabic restaurant ordering chatbot, a WhatsApp ordering flow with a kitchen screen, invoice extraction with a review queue, and a daily AI news digest. Workflow files, demo videos and live demos.">
 <style>
   :root{
     --ink:#15181d; --muted:#5b6573; --line:#e3e7ec; --bg:#ffffff; --soft:#f6f8fa;
@@ -69,7 +69,7 @@
   <p class="role">AI automation builder: n8n, LLM APIs, Google Sheets</p>
   <p class="intro">
     I build small automations that read email and documents, take orders in chat, and put clean data
-    where a person can use it. The four projects below run end to end. Each one has its workflow file,
+    where a person can use it. The five projects below run end to end. Each one has its workflow file,
     a demo or a diagram of how it runs, and an honest list of what is not finished yet.
   </p>
   <ul class="links">
@@ -101,11 +101,12 @@
     <p class="meta">
       <a href="https://github.com/moham-mm/gmail-ai-auto-reply-bot">Workflow files and README</a>
       <a href="https://inboxfive.surge.sh">Project page</a>
+      <a href="https://youtu.be/41WWNWWi_Gg">Demo video</a>
     </p>
   </article>
 
   <article class="project">
-    <h3>Restaurant ordering chatbot</h3>
+    <h3>Arabic restaurant ordering chatbot</h3>
     <p class="problem">Small restaurants take orders in chat and on the phone, then someone retypes each one into a spreadsheet. Orders get lost, prices get typed wrong, and the kitchen finds out late.</p>
     <p>A chat agent takes the order in conversation, reads the menu and the prices from a Google Sheet instead of guessing them, confirms the total with the customer, and writes the confirmed order as one row that the kitchen works from. It replies in the customer's language, in Egyptian Arabic when the customer writes Arabic.</p>
     <ul>
@@ -117,18 +118,41 @@
       <video src="assets/restaurant-demo.mp4" poster="assets/restaurant-poster.jpg" controls muted playsinline preload="metadata"></video>
     </div>
     <p class="stack"><b>Built with:</b> n8n, Google Sheets, OpenRouter</p>
-    <p class="note">The menu is sample data, not a real restaurant's prices, and the chat runs on my machine, so there is no public chat link to try.</p>
+    <p class="note">The menu is sample data, not a real restaurant's prices, and this chat version runs on my machine, so there is no public chat link to try. The WhatsApp version below is the one that runs on a server.</p>
     <p class="meta">
       <a href="https://github.com/moham-mm/restaurant-ordering-chatbot">Workflow file and README</a>
     </p>
   </article>
 
   <article class="project">
-    <h3>Invoice extraction to Google Sheets</h3>
-    <p class="problem">Typing invoices into a spreadsheet is slow and easy to get wrong, and a wrong total is worse than no total.</p>
-    <p>Upload a PDF or a photo of an invoice and the workflow pulls the vendor, dates, currency, totals and line items into a sheet. The model is held to a fixed JSON schema at temperature 0, so the output is data rather than prose. Anything it is not sure about goes to a separate review tab with a reason instead of being written as if it were correct.</p>
+    <h3>WhatsApp ordering bot with a kitchen screen</h3>
+    <p class="problem">Most small restaurants in Egypt take orders on WhatsApp. Someone reads each chat and retypes the order into a notebook or a sheet, and the kitchen only hears about it when the customer is already waiting.</p>
+    <p>The ordering agent moved onto real WhatsApp through Meta's WhatsApp Cloud API. The customer picks items and sizes from a 50 item menu that is read live from a Google Sheet, the bot confirms the total, then asks for branch, name and phone and writes one order row. A separate screen for the kitchen lists the incoming orders and refreshes every 15 seconds, and an owner view behind a password shows orders, income and net profit.</p>
     <div class="flow">
-      <span>upload form</span><i>→</i><span>PDF or image</span><i>→</i><span>build request</span><i>→</i><span>LLM, fixed schema</span><i>→</i><span>parse and validate</span><i>→</i><span>Invoices</span><i>|</i><span>Needs review</span>
+      <span>WhatsApp</span><i>&rarr;</i><span>n8n webhook</span><i>&rarr;</i><span>menu from Sheets</span><i>&rarr;</i><span>confirm total</span><i>&rarr;</i><span>orders row</span><i>&rarr;</i><span>kitchen screen</span>
+    </div>
+    <ul>
+      <li>Menu, sizes and prices come from the sheet on every turn, never from the model.</li>
+      <li>The order row is written only after the customer confirms, with the workflow's own timestamp.</li>
+      <li>Runs on Railway, so it answers with my laptop closed.</li>
+      <li>Replies were slow on a free model. That is the first thing to change for a paying client.</li>
+    </ul>
+    <div class="media">
+      <video src="assets/whatsapp-demo.mp4" controls muted playsinline preload="metadata"></video>
+    </div>
+    <p class="stack"><b>Built with:</b> n8n, WhatsApp Cloud API, Google Sheets, Google Apps Script, Railway</p>
+    <p class="note">It runs on Meta's test number, so only numbers added to that test app can message it and there is no public link to try. The menu is a real restaurant's published menu used as sample data; that restaurant is not a client.</p>
+    <p class="meta">
+      <a href="https://github.com/moham-mm/whatsapp-ordering-bot">Workflow file and README</a>
+    </p>
+  </article>
+
+  <article class="project">
+    <h3>Invoice extraction with a review queue</h3>
+    <p class="problem">Typing invoices into a spreadsheet is slow and easy to get wrong, and a wrong total is worse than no total.</p>
+    <p>A public upload form takes a PDF or a photo of an invoice, and the workflow pulls the vendor, dates, currency, totals and line items into a sheet. The model is held to a fixed JSON schema at temperature 0, so the output is data rather than prose. Anything it is not sure about goes to a separate review tab with a reason instead of being written as if it were correct.</p>
+    <div class="flow">
+      <span>upload form</span><i>&rarr;</i><span>PDF or image</span><i>&rarr;</i><span>build request</span><i>&rarr;</i><span>LLM, fixed schema</span><i>&rarr;</i><span>parse and validate</span><i>&rarr;</i><span>Invoices</span><i>|</i><span>Needs review</span>
     </div>
     <ul>
       <li>Tested on a clean digital PDF: every field came out right and went to the Invoices tab.</li>
@@ -147,7 +171,7 @@
     <p class="problem">Reading AI news every morning means opening four or five sites, and half of them post late or skip a day. One source alone misses things.</p>
     <p>At 08:00 the workflow reads three AI news feeds, keeps what was published in the last two days, joins it into one block, summarises it and emails the digest. It is hosted on Railway, so it fires with my laptop closed.</p>
     <div class="flow">
-      <span>schedule 08:00</span><i>→</i><span>3 RSS feeds</span><i>→</i><span>merge</span><i>→</i><span>last 2 days</span><i>→</i><span>join text</span><i>→</i><span>summary</span><i>→</i><span>email</span>
+      <span>schedule 08:00</span><i>&rarr;</i><span>3 RSS feeds</span><i>&rarr;</i><span>merge</span><i>&rarr;</i><span>last 2 days</span><i>&rarr;</i><span>join text</span><i>&rarr;</i><span>summary</span><i>&rarr;</i><span>email</span>
     </div>
     <p class="stack"><b>Built with:</b> n8n, RSS, OpenRouter, Gmail, Railway</p>
     <p class="note">Railway puts an idle service to sleep, so the 08:00 digest sometimes arrives later. A keep-alive ping would fix it.</p>
@@ -163,13 +187,14 @@
   <article class="project">
     <h3>Dental practice enquiry assistant</h3>
     <p class="problem">A small practice gets the same questions after hours, and the answers are already written down on its own site.</p>
-    <p>A working demo page for a dental practice. The assistant answers questions on hours, prices and treatments from the practice's own details, and takes a name, number and time for a callback. It never books an appointment and never quotes a fee the practice has not published. The demo clinic and its prices are invented for the demo, not a client.</p>
+    <p>A working demo page for a dental practice. The assistant answers questions on hours, prices and treatments from the practice's own details, and takes a name, number and time for a callback. It never books an appointment and never quotes a fee the practice has not published. The demo clinic and its prices are invented for the demo, not a client. There is an Arabic version of the same page.</p>
     <div class="media">
       <img src="assets/clinic-demo.jpg" alt="Screenshot of the dental practice enquiry assistant demo page">
     </div>
     <p class="stack"><b>Built with:</b> Cloudflare Workers, an LLM API</p>
     <p class="meta">
-      <a href="https://clinic-demo.mohamedwael.workers.dev/">Open the live demo</a>
+      <a href="https://clinic-demo.mohamedwael.workers.dev/">Open the English demo</a>
+      <a href="https://demo-ar.mohamedwael.workers.dev/">Open the Arabic demo</a>
     </p>
   </article>
 </section>
